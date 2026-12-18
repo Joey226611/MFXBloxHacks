@@ -1,0 +1,1157 @@
+-- LocalScript dat een draggable en resizeable GUI maakt met futuristische stijl
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ADMIN INSTELLING: vul hier de username in van de persoon die dit paneel mag zien.
+-- Als je hem leeg laat ("") is het paneel zichtbaar voor iedereen.
+local ADMIN_USERNAME = ""
+
+-- Maak de ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DraggableGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Admin zichtbaarheid: als ADMIN_USERNAME is ingevuld ziet alleen die speler het paneel.
+-- Als ADMIN_USERNAME leeg is (""), ziet iedereen het paneel.
+if ADMIN_USERNAME ~= "" and player.Name ~= ADMIN_USERNAME then
+	screenGui:Destroy()
+	return
+end
+
+-- Maak het hoofdframe (draggable)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Futuristic glow effect
+local glow = Instance.new("UIStroke")
+glow.Color = Color3.fromRGB(0, 255, 255)
+glow.Thickness = 2
+glow.Transparency = 0.5
+glow.Parent = mainFrame
+
+-- Gradient overlay voor moderne look
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))
+})
+gradient.Rotation = 45
+gradient.Parent = mainFrame
+
+-- Corner radius voor moderne afgeronde hoeken
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = mainFrame
+
+-- Maak een titelbalk voor draggen
+local titleBar = Instance.new("TextButton")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 35)
+titleBar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+titleBar.BackgroundTransparency = 0.3
+titleBar.BorderSizePixel = 0
+titleBar.Text = ""
+titleBar.Parent = mainFrame
+
+-- Title bar gradient
+local titleGradient = Instance.new("UIGradient")
+titleGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 150, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 200)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 0, 255))
+})
+titleGradient.Rotation = 90
+titleGradient.Parent = titleBar
+
+-- Title bar corner
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 12)
+titleCorner.Parent = titleBar
+
+-- Logo ImageLabel
+local logoImage = Instance.new("ImageLabel")
+logoImage.Name = "LogoImage"
+logoImage.Size = UDim2.new(0, 30, 0, 30)
+logoImage.Position = UDim2.new(0, 5, 0, 2.5)
+logoImage.BackgroundTransparency = 1
+logoImage.Image = "rbxassetid://125927178815078"
+logoImage.ScaleType = Enum.ScaleType.Fit
+logoImage.Parent = titleBar
+
+-- Logo glow effect
+local logoStroke = Instance.new("UIStroke")
+logoStroke.Color = Color3.fromRGB(0, 255, 255)
+logoStroke.Thickness = 1
+logoStroke.Transparency = 0.5
+logoStroke.Parent = logoImage
+
+-- Titel tekst
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, -40, 1, 0)
+titleLabel.Position = UDim2.new(0, 40, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.Text = "MFX Official"
+titleLabel.TextSize = 18
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.TextStrokeTransparency = 0.5
+titleLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+titleLabel.Parent = titleBar
+
+-- Glow effect op titel
+local titleStroke = Instance.new("UIStroke")
+titleStroke.Color = Color3.fromRGB(255, 255, 255)
+titleStroke.Thickness = 1
+titleStroke.Transparency = 0.7
+titleStroke.Parent = titleBar
+
+-- Resize knop (rechts onder)
+local resizeButton = Instance.new("TextButton")
+resizeButton.Name = "ResizeButton"
+resizeButton.Size = UDim2.new(0, 25, 0, 25)
+resizeButton.Position = UDim2.new(1, -25, 1, -25)
+resizeButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+resizeButton.BackgroundTransparency = 0.2
+resizeButton.BorderSizePixel = 0
+resizeButton.Text = "⬋"
+resizeButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+resizeButton.TextSize = 16
+resizeButton.Font = Enum.Font.GothamBold
+resizeButton.Parent = mainFrame
+
+-- Resize button glow
+local resizeGlow = Instance.new("UIGradient")
+resizeGlow.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 255))
+})
+resizeGlow.Rotation = 45
+resizeGlow.Parent = resizeButton
+
+local resizeCorner = Instance.new("UICorner")
+resizeCorner.CornerRadius = UDim.new(0, 6)
+resizeCorner.Parent = resizeButton
+
+local resizeStroke = Instance.new("UIStroke")
+resizeStroke.Color = Color3.fromRGB(255, 255, 255)
+resizeStroke.Thickness = 1
+resizeStroke.Transparency = 0.5
+resizeStroke.Parent = resizeButton
+
+-- Tab bar container
+local tabBar = Instance.new("Frame")
+tabBar.Name = "TabBar"
+tabBar.Size = UDim2.new(1, -10, 0, 40)
+tabBar.Position = UDim2.new(0, 5, 0, 40)
+tabBar.BackgroundTransparency = 1
+tabBar.Parent = mainFrame
+
+-- Player Settings knop
+local playerSettingsBtn = Instance.new("TextButton")
+playerSettingsBtn.Name = "PlayerSettingsBtn"
+playerSettingsBtn.Size = UDim2.new(0.5, -5, 1, 0)
+playerSettingsBtn.Position = UDim2.new(0, 0, 0, 0)
+playerSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+playerSettingsBtn.BackgroundTransparency = 0.3
+playerSettingsBtn.BorderSizePixel = 0
+playerSettingsBtn.Text = "Player Settings"
+playerSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+playerSettingsBtn.TextSize = 14
+playerSettingsBtn.Font = Enum.Font.GothamBold
+playerSettingsBtn.Parent = tabBar
+
+local playerBtnCorner = Instance.new("UICorner")
+playerBtnCorner.CornerRadius = UDim.new(0, 8)
+playerBtnCorner.Parent = playerSettingsBtn
+
+local playerBtnStroke = Instance.new("UIStroke")
+playerBtnStroke.Color = Color3.fromRGB(0, 255, 255)
+playerBtnStroke.Thickness = 1
+playerBtnStroke.Transparency = 0.8
+playerBtnStroke.Parent = playerSettingsBtn
+
+-- Game Settings knop
+local gameSettingsBtn = Instance.new("TextButton")
+gameSettingsBtn.Name = "GameSettingsBtn"
+gameSettingsBtn.Size = UDim2.new(0.5, -5, 1, 0)
+gameSettingsBtn.Position = UDim2.new(0.5, 5, 0, 0)
+gameSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+gameSettingsBtn.BackgroundTransparency = 0.3
+gameSettingsBtn.BorderSizePixel = 0
+gameSettingsBtn.Text = "Game Settings"
+gameSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)
+gameSettingsBtn.TextSize = 14
+gameSettingsBtn.Font = Enum.Font.GothamBold
+gameSettingsBtn.Parent = tabBar
+
+local gameBtnCorner = Instance.new("UICorner")
+gameBtnCorner.CornerRadius = UDim.new(0, 8)
+gameBtnCorner.Parent = gameSettingsBtn
+
+local gameBtnStroke = Instance.new("UIStroke")
+gameBtnStroke.Color = Color3.fromRGB(0, 255, 255)
+gameBtnStroke.Thickness = 2
+gameBtnStroke.Transparency = 0.3
+gameBtnStroke.Parent = gameSettingsBtn
+
+-- Content frame container
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, -10, 1, -90)
+contentFrame.Position = UDim2.new(0, 5, 0, 85)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- Player Settings Frame (ScrollingFrame)
+local playerSettingsFrame = Instance.new("ScrollingFrame")
+playerSettingsFrame.Name = "PlayerSettingsFrame"
+playerSettingsFrame.Size = UDim2.new(1, 0, 1, 0)
+playerSettingsFrame.Position = UDim2.new(0, 0, 0, 0)
+playerSettingsFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+playerSettingsFrame.BorderSizePixel = 0
+playerSettingsFrame.Visible = false
+playerSettingsFrame.ScrollBarThickness = 8
+playerSettingsFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)
+playerSettingsFrame.ScrollBarImageTransparency = 0.5
+playerSettingsFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+playerSettingsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+playerSettingsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+playerSettingsFrame.Parent = contentFrame
+
+-- Player Settings Frame styling
+local playerFrameGradient = Instance.new("UIGradient")
+playerFrameGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))
+})
+playerFrameGradient.Rotation = 45
+playerFrameGradient.Parent = playerSettingsFrame
+
+local playerFrameCorner = Instance.new("UICorner")
+playerFrameCorner.CornerRadius = UDim.new(0, 8)
+playerFrameCorner.Parent = playerSettingsFrame
+
+local playerFrameStroke = Instance.new("UIStroke")
+playerFrameStroke.Color = Color3.fromRGB(0, 255, 255)
+playerFrameStroke.Thickness = 1
+playerFrameStroke.Transparency = 0.5
+playerFrameStroke.Parent = playerSettingsFrame
+
+-- UIListLayout voor automatische layout
+local playerListLayout = Instance.new("UIListLayout")
+playerListLayout.Name = "PlayerListLayout"
+playerListLayout.Padding = UDim.new(0, 10)
+playerListLayout.Parent = playerSettingsFrame
+
+-- Padding frame voor bovenkant
+local playerPaddingFrame = Instance.new("Frame")
+playerPaddingFrame.Name = "PaddingFrame"
+playerPaddingFrame.Size = UDim2.new(1, 0, 0, 10)
+playerPaddingFrame.BackgroundTransparency = 1
+playerPaddingFrame.BorderSizePixel = 0
+playerPaddingFrame.Parent = playerSettingsFrame
+
+-- Speed Booster Section
+local speedSection = Instance.new("Frame")
+speedSection.Name = "SpeedSection"
+speedSection.Size = UDim2.new(1, -20, 0, 120)
+speedSection.Position = UDim2.new(0, 10, 0, 0)
+speedSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)
+speedSection.BackgroundTransparency = 0.3
+speedSection.BorderSizePixel = 0
+speedSection.Parent = playerSettingsFrame
+
+local speedSectionCorner = Instance.new("UICorner")
+speedSectionCorner.CornerRadius = UDim.new(0, 6)
+speedSectionCorner.Parent = speedSection
+
+local speedSectionStroke = Instance.new("UIStroke")
+speedSectionStroke.Color = Color3.fromRGB(0, 255, 255)
+speedSectionStroke.Thickness = 1
+speedSectionStroke.Transparency = 0.7
+speedSectionStroke.Parent = speedSection
+
+-- Speed Booster Title
+local speedTitle = Instance.new("TextLabel")
+speedTitle.Name = "SpeedTitle"
+speedTitle.Size = UDim2.new(1, 0, 0, 25)
+speedTitle.Position = UDim2.new(0, 0, 0, 5)
+speedTitle.BackgroundTransparency = 1
+speedTitle.Text = "⚡ SPEED BOOSTER ⚡"
+speedTitle.TextColor3 = Color3.fromRGB(0, 255, 255)
+speedTitle.TextSize = 14
+speedTitle.Font = Enum.Font.GothamBold
+speedTitle.Parent = speedSection
+
+-- Toggle Switch
+local toggleFrame = Instance.new("Frame")
+toggleFrame.Name = "ToggleFrame"
+toggleFrame.Size = UDim2.new(0, 60, 0, 30)
+toggleFrame.Position = UDim2.new(0, 15, 0, 40)
+toggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+toggleFrame.BorderSizePixel = 0
+toggleFrame.Parent = speedSection
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 15)
+toggleCorner.Parent = toggleFrame
+
+local toggleStroke = Instance.new("UIStroke")
+toggleStroke.Color = Color3.fromRGB(100, 100, 100)
+toggleStroke.Thickness = 2
+toggleStroke.Transparency = 0.3
+toggleStroke.Parent = toggleFrame
+
+local toggleKnob = Instance.new("Frame")
+toggleKnob.Name = "ToggleKnob"
+toggleKnob.Size = UDim2.new(0, 24, 0, 24)
+toggleKnob.Position = UDim2.new(0, 3, 0, 3)
+toggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+toggleKnob.BorderSizePixel = 0
+toggleKnob.Parent = toggleFrame
+
+local toggleKnobCorner = Instance.new("UICorner")
+toggleKnobCorner.CornerRadius = UDim.new(0, 12)
+toggleKnobCorner.Parent = toggleKnob
+
+local toggleKnobStroke = Instance.new("UIStroke")
+toggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)
+toggleKnobStroke.Thickness = 1
+toggleKnobStroke.Transparency = 0.5
+toggleKnobStroke.Parent = toggleKnob
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(1, 0, 1, 0)
+toggleButton.BackgroundTransparency = 1
+toggleButton.Text = ""
+toggleButton.Parent = toggleFrame
+
+-- Toggle Label
+local toggleLabel = Instance.new("TextLabel")
+toggleLabel.Name = "ToggleLabel"
+toggleLabel.Size = UDim2.new(0, 100, 0, 30)
+toggleLabel.Position = UDim2.new(0, 80, 0, 40)
+toggleLabel.BackgroundTransparency = 1
+toggleLabel.Text = "Speed Boost: OFF"
+toggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+toggleLabel.TextSize = 12
+toggleLabel.Font = Enum.Font.Gotham
+toggleLabel.TextXAlignment = Enum.TextXAlignment.Left
+toggleLabel.Parent = speedSection
+
+-- Speed Slider
+local sliderContainer = Instance.new("Frame")
+sliderContainer.Name = "SliderContainer"
+sliderContainer.Size = UDim2.new(1, -30, 0, 40)
+sliderContainer.Position = UDim2.new(0, 15, 0, 75)
+sliderContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+sliderContainer.BorderSizePixel = 0
+sliderContainer.Parent = speedSection
+
+local sliderContainerCorner = Instance.new("UICorner")
+sliderContainerCorner.CornerRadius = UDim.new(0, 6)
+sliderContainerCorner.Parent = sliderContainer
+
+local sliderContainerStroke = Instance.new("UIStroke")
+sliderContainerStroke.Color = Color3.fromRGB(0, 255, 255)
+sliderContainerStroke.Thickness = 1
+sliderContainerStroke.Transparency = 0.7
+sliderContainerStroke.Parent = sliderContainer
+
+-- Slider Track
+local sliderTrack = Instance.new("Frame")
+sliderTrack.Name = "SliderTrack"
+sliderTrack.Size = UDim2.new(1, -20, 0, 6)
+sliderTrack.Position = UDim2.new(0, 10, 0, 17)
+sliderTrack.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+sliderTrack.BorderSizePixel = 0
+sliderTrack.Parent = sliderContainer
+
+local sliderTrackCorner = Instance.new("UICorner")
+sliderTrackCorner.CornerRadius = UDim.new(0, 3)
+sliderTrackCorner.Parent = sliderTrack
+
+-- Slider Fill
+local sliderFill = Instance.new("Frame")
+sliderFill.Name = "SliderFill"
+sliderFill.Size = UDim2.new(0, 0, 1, 0)
+sliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+sliderFill.BorderSizePixel = 0
+sliderFill.Parent = sliderTrack
+
+local sliderFillCorner = Instance.new("UICorner")
+sliderFillCorner.CornerRadius = UDim.new(0, 3)
+sliderFillCorner.Parent = sliderFill
+
+-- Slider Knob
+local sliderKnob = Instance.new("Frame")
+sliderKnob.Name = "SliderKnob"
+sliderKnob.Size = UDim2.new(0, 18, 0, 18)
+sliderKnob.Position = UDim2.new(0, 0, 0, -6)
+sliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+sliderKnob.BorderSizePixel = 0
+sliderKnob.Parent = sliderTrack
+
+local sliderKnobCorner = Instance.new("UICorner")
+sliderKnobCorner.CornerRadius = UDim.new(0, 9)
+sliderKnobCorner.Parent = sliderKnob
+
+local sliderKnobStroke = Instance.new("UIStroke")
+sliderKnobStroke.Color = Color3.fromRGB(0, 255, 255)
+sliderKnobStroke.Thickness = 2
+sliderKnobStroke.Transparency = 0.3
+sliderKnobStroke.Parent = sliderKnob
+
+-- Slider Button
+local sliderButton = Instance.new("TextButton")
+sliderButton.Name = "SliderButton"
+sliderButton.Size = UDim2.new(1, 0, 1, 0)
+sliderButton.BackgroundTransparency = 1
+sliderButton.Text = ""
+sliderButton.Parent = sliderContainer
+
+-- Speed Value Display
+local speedValueLabel = Instance.new("TextLabel")
+speedValueLabel.Name = "SpeedValueLabel"
+speedValueLabel.Size = UDim2.new(0, 80, 0, 20)
+speedValueLabel.Position = UDim2.new(1, -90, 0, 5)
+speedValueLabel.BackgroundTransparency = 1
+speedValueLabel.Text = "Speed: 16"
+speedValueLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+speedValueLabel.TextSize = 12
+speedValueLabel.Font = Enum.Font.GothamBold
+speedValueLabel.Parent = sliderContainer
+
+-- Jump Power Section
+local jumpSection = Instance.new("Frame")
+jumpSection.Name = "JumpSection"
+jumpSection.Size = UDim2.new(1, -20, 0, 120)
+jumpSection.Position = UDim2.new(0, 10, 0, 0)
+jumpSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)
+jumpSection.BackgroundTransparency = 0.3
+jumpSection.BorderSizePixel = 0
+jumpSection.Parent = playerSettingsFrame
+
+local jumpSectionCorner = Instance.new("UICorner")
+jumpSectionCorner.CornerRadius = UDim.new(0, 6)
+jumpSectionCorner.Parent = jumpSection
+
+local jumpSectionStroke = Instance.new("UIStroke")
+jumpSectionStroke.Color = Color3.fromRGB(0, 255, 255)
+jumpSectionStroke.Thickness = 1
+jumpSectionStroke.Transparency = 0.7
+jumpSectionStroke.Parent = jumpSection
+
+-- Jump Power Title
+local jumpTitle = Instance.new("TextLabel")
+jumpTitle.Name = "JumpTitle"
+jumpTitle.Size = UDim2.new(1, 0, 0, 25)
+jumpTitle.Position = UDim2.new(0, 0, 0, 5)
+jumpTitle.BackgroundTransparency = 1
+jumpTitle.Text = "🚀 JUMP POWER 🚀"
+jumpTitle.TextColor3 = Color3.fromRGB(0, 255, 255)
+jumpTitle.TextSize = 14
+jumpTitle.Font = Enum.Font.GothamBold
+jumpTitle.Parent = jumpSection
+
+-- Jump Toggle Switch
+local jumpToggleFrame = Instance.new("Frame")
+jumpToggleFrame.Name = "JumpToggleFrame"
+jumpToggleFrame.Size = UDim2.new(0, 60, 0, 30)
+jumpToggleFrame.Position = UDim2.new(0, 15, 0, 40)
+jumpToggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+jumpToggleFrame.BorderSizePixel = 0
+jumpToggleFrame.Parent = jumpSection
+
+local jumpToggleCorner = Instance.new("UICorner")
+jumpToggleCorner.CornerRadius = UDim.new(0, 15)
+jumpToggleCorner.Parent = jumpToggleFrame
+
+local jumpToggleStroke = Instance.new("UIStroke")
+jumpToggleStroke.Color = Color3.fromRGB(100, 100, 100)
+jumpToggleStroke.Thickness = 2
+jumpToggleStroke.Transparency = 0.3
+jumpToggleStroke.Parent = jumpToggleFrame
+
+local jumpToggleKnob = Instance.new("Frame")
+jumpToggleKnob.Name = "JumpToggleKnob"
+jumpToggleKnob.Size = UDim2.new(0, 24, 0, 24)
+jumpToggleKnob.Position = UDim2.new(0, 3, 0, 3)
+jumpToggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+jumpToggleKnob.BorderSizePixel = 0
+jumpToggleKnob.Parent = jumpToggleFrame
+
+local jumpToggleKnobCorner = Instance.new("UICorner")
+jumpToggleKnobCorner.CornerRadius = UDim.new(0, 12)
+jumpToggleKnobCorner.Parent = jumpToggleKnob
+
+local jumpToggleKnobStroke = Instance.new("UIStroke")
+jumpToggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)
+jumpToggleKnobStroke.Thickness = 1
+jumpToggleKnobStroke.Transparency = 0.5
+jumpToggleKnobStroke.Parent = jumpToggleKnob
+
+local jumpToggleButton = Instance.new("TextButton")
+jumpToggleButton.Name = "JumpToggleButton"
+jumpToggleButton.Size = UDim2.new(1, 0, 1, 0)
+jumpToggleButton.BackgroundTransparency = 1
+jumpToggleButton.Text = ""
+jumpToggleButton.Parent = jumpToggleFrame
+
+-- Jump Toggle Label
+local jumpToggleLabel = Instance.new("TextLabel")
+jumpToggleLabel.Name = "JumpToggleLabel"
+jumpToggleLabel.Size = UDim2.new(0, 100, 0, 30)
+jumpToggleLabel.Position = UDim2.new(0, 80, 0, 40)
+jumpToggleLabel.BackgroundTransparency = 1
+jumpToggleLabel.Text = "Jump Boost: OFF"
+jumpToggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+jumpToggleLabel.TextSize = 12
+jumpToggleLabel.Font = Enum.Font.Gotham
+jumpToggleLabel.TextXAlignment = Enum.TextXAlignment.Left
+jumpToggleLabel.Parent = jumpSection
+
+-- Jump Power Slider
+local jumpSliderContainer = Instance.new("Frame")
+jumpSliderContainer.Name = "JumpSliderContainer"
+jumpSliderContainer.Size = UDim2.new(1, -30, 0, 40)
+jumpSliderContainer.Position = UDim2.new(0, 15, 0, 75)
+jumpSliderContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+jumpSliderContainer.BorderSizePixel = 0
+jumpSliderContainer.Parent = jumpSection
+
+local jumpSliderContainerCorner = Instance.new("UICorner")
+jumpSliderContainerCorner.CornerRadius = UDim.new(0, 6)
+jumpSliderContainerCorner.Parent = jumpSliderContainer
+
+local jumpSliderContainerStroke = Instance.new("UIStroke")
+jumpSliderContainerStroke.Color = Color3.fromRGB(0, 255, 255)
+jumpSliderContainerStroke.Thickness = 1
+jumpSliderContainerStroke.Transparency = 0.7
+jumpSliderContainerStroke.Parent = jumpSliderContainer
+
+-- Jump Slider Track
+local jumpSliderTrack = Instance.new("Frame")
+jumpSliderTrack.Name = "JumpSliderTrack"
+jumpSliderTrack.Size = UDim2.new(1, -20, 0, 6)
+jumpSliderTrack.Position = UDim2.new(0, 10, 0, 17)
+jumpSliderTrack.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+jumpSliderTrack.BorderSizePixel = 0
+jumpSliderTrack.Parent = jumpSliderContainer
+
+local jumpSliderTrackCorner = Instance.new("UICorner")
+jumpSliderTrackCorner.CornerRadius = UDim.new(0, 3)
+jumpSliderTrackCorner.Parent = jumpSliderTrack
+
+-- Jump Slider Fill
+local jumpSliderFill = Instance.new("Frame")
+jumpSliderFill.Name = "JumpSliderFill"
+jumpSliderFill.Size = UDim2.new(0, 0, 1, 0)
+jumpSliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+jumpSliderFill.BorderSizePixel = 0
+jumpSliderFill.Parent = jumpSliderTrack
+
+local jumpSliderFillCorner = Instance.new("UICorner")
+jumpSliderFillCorner.CornerRadius = UDim.new(0, 3)
+jumpSliderFillCorner.Parent = jumpSliderFill
+
+-- Jump Slider Knob
+local jumpSliderKnob = Instance.new("Frame")
+jumpSliderKnob.Name = "JumpSliderKnob"
+jumpSliderKnob.Size = UDim2.new(0, 18, 0, 18)
+jumpSliderKnob.Position = UDim2.new(0, 0, 0, -6)
+jumpSliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+jumpSliderKnob.BorderSizePixel = 0
+jumpSliderKnob.Parent = jumpSliderTrack
+
+local jumpSliderKnobCorner = Instance.new("UICorner")
+jumpSliderKnobCorner.CornerRadius = UDim.new(0, 9)
+jumpSliderKnobCorner.Parent = jumpSliderKnob
+
+local jumpSliderKnobStroke = Instance.new("UIStroke")
+jumpSliderKnobStroke.Color = Color3.fromRGB(0, 255, 255)
+jumpSliderKnobStroke.Thickness = 2
+jumpSliderKnobStroke.Transparency = 0.3
+jumpSliderKnobStroke.Parent = jumpSliderKnob
+
+-- Jump Slider Button
+local jumpSliderButton = Instance.new("TextButton")
+jumpSliderButton.Name = "JumpSliderButton"
+jumpSliderButton.Size = UDim2.new(1, 0, 1, 0)
+jumpSliderButton.BackgroundTransparency = 1
+jumpSliderButton.Text = ""
+jumpSliderButton.Parent = jumpSliderContainer
+
+-- Jump Value Display
+local jumpValueLabel = Instance.new("TextLabel")
+jumpValueLabel.Name = "JumpValueLabel"
+jumpValueLabel.Size = UDim2.new(0, 80, 0, 20)
+jumpValueLabel.Position = UDim2.new(1, -90, 0, 5)
+jumpValueLabel.BackgroundTransparency = 1
+jumpValueLabel.Text = "Jump: 50"
+jumpValueLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+jumpValueLabel.TextSize = 12
+jumpValueLabel.Font = Enum.Font.GothamBold
+jumpValueLabel.Parent = jumpSliderContainer
+
+-- Bottom padding frame voor scroll ruimte
+local playerBottomPadding = Instance.new("Frame")
+playerBottomPadding.Name = "BottomPadding"
+playerBottomPadding.Size = UDim2.new(1, 0, 0, 10)
+playerBottomPadding.BackgroundTransparency = 1
+playerBottomPadding.BorderSizePixel = 0
+playerBottomPadding.Parent = playerSettingsFrame
+
+-- Speed Booster Functionaliteit
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local speedBoostEnabled = false
+local customSpeed = 16
+local MIN_SPEED = 16
+local MAX_SPEED = 100
+
+local function updateSpeed()
+	local character = LocalPlayer.Character
+	if character then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			if speedBoostEnabled then
+				humanoid.WalkSpeed = customSpeed
+			else
+				humanoid.WalkSpeed = 16
+			end
+		end
+	end
+end
+
+local function updateToggleVisuals()
+	if speedBoostEnabled then
+		-- Toggle aan
+		toggleFrame.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
+		toggleStroke.Color = Color3.fromRGB(0, 255, 150)
+		toggleKnob.Position = UDim2.new(0, 33, 0, 3)
+		toggleKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		toggleKnobStroke.Color = Color3.fromRGB(0, 255, 150)
+		toggleLabel.Text = "Speed Boost: ON"
+		toggleLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+	else
+		-- Toggle uit
+		toggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+		toggleStroke.Color = Color3.fromRGB(100, 100, 100)
+		toggleKnob.Position = UDim2.new(0, 3, 0, 3)
+		toggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+		toggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)
+		toggleLabel.Text = "Speed Boost: OFF"
+		toggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	end
+end
+
+local function updateSliderVisuals()
+	local percentage = (customSpeed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)
+	sliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+	sliderKnob.Position = UDim2.new(percentage, -9, 0, -6)
+	speedValueLabel.Text = "Speed: " .. tostring(customSpeed)
+end
+
+-- Toggle Click Event
+toggleButton.MouseButton1Click:Connect(function()
+	speedBoostEnabled = not speedBoostEnabled
+	updateToggleVisuals()
+	updateSpeed()
+end)
+
+-- Slider Dragging Functionaliteit
+local isDragging = false
+local sliderUserInputService = game:GetService("UserInputService")
+
+local function updateSliderFromPosition(inputPosition)
+	local sliderSize = sliderTrack.AbsoluteSize.X
+	local relativePosition = inputPosition.X - sliderTrack.AbsolutePosition.X
+	local percentage = math.clamp(relativePosition / sliderSize, 0, 1)
+	
+	customSpeed = math.floor(MIN_SPEED + percentage * (MAX_SPEED - MIN_SPEED))
+	updateSliderVisuals()
+	
+	if speedBoostEnabled then
+		updateSpeed()
+	end
+end
+
+sliderButton.MouseButton1Down:Connect(function()
+	isDragging = true
+	updateSliderFromPosition(sliderUserInputService:GetMouseLocation())
+end)
+
+sliderUserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		isDragging = false
+	end
+end)
+
+sliderUserInputService.InputChanged:Connect(function(input)
+	if isDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		updateSliderFromPosition(sliderUserInputService:GetMouseLocation())
+	end
+end)
+
+-- Character spawn event om snelheid te behouden
+LocalPlayer.CharacterAdded:Connect(function(character)
+	task.wait(1) -- Wacht tot character volledig geladen is
+	updateSpeed()
+	updateJumpPower()
+end)
+
+-- Initialisatie
+updateToggleVisuals()
+updateSliderVisuals()
+
+-- Initieel snelheid toepassen als character bestaat
+if LocalPlayer.Character then
+	updateSpeed()
+end
+
+-- Jump Power Functionaliteit
+local jumpBoostEnabled = false
+local customJumpPower = 50
+local MIN_JUMP = 50
+local MAX_JUMP = 100
+
+local function updateJumpPower()
+	local character = LocalPlayer.Character
+	if character then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			if jumpBoostEnabled then
+				humanoid.JumpPower = customJumpPower
+			else
+				humanoid.JumpPower = 50
+			end
+		end
+	end
+end
+
+local function updateJumpToggleVisuals()
+	if jumpBoostEnabled then
+		-- Toggle aan
+		jumpToggleFrame.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
+		jumpToggleStroke.Color = Color3.fromRGB(0, 255, 150)
+		jumpToggleKnob.Position = UDim2.new(0, 33, 0, 3)
+		jumpToggleKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		jumpToggleKnobStroke.Color = Color3.fromRGB(0, 255, 150)
+		jumpToggleLabel.Text = "Jump Boost: ON"
+		jumpToggleLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+	else
+		-- Toggle uit
+		jumpToggleFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+		jumpToggleStroke.Color = Color3.fromRGB(100, 100, 100)
+		jumpToggleKnob.Position = UDim2.new(0, 3, 0, 3)
+		jumpToggleKnob.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+		jumpToggleKnobStroke.Color = Color3.fromRGB(200, 200, 200)
+		jumpToggleLabel.Text = "Jump Boost: OFF"
+		jumpToggleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	end
+end
+
+local function updateJumpSliderVisuals()
+	local percentage = (customJumpPower - MIN_JUMP) / (MAX_JUMP - MIN_JUMP)
+	jumpSliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+	jumpSliderKnob.Position = UDim2.new(percentage, -9, 0, -6)
+	jumpValueLabel.Text = "Jump: " .. tostring(customJumpPower)
+end
+
+-- Jump Toggle Click Event
+jumpToggleButton.MouseButton1Click:Connect(function()
+	jumpBoostEnabled = not jumpBoostEnabled
+	updateJumpToggleVisuals()
+	updateJumpPower()
+end)
+
+-- Jump Slider Dragging Functionaliteit
+local isJumpDragging = false
+
+local function updateJumpSliderFromPosition(inputPosition)
+	local sliderSize = jumpSliderTrack.AbsoluteSize.X
+	local relativePosition = inputPosition.X - jumpSliderTrack.AbsolutePosition.X
+	local percentage = math.clamp(relativePosition / sliderSize, 0, 1)
+	
+	customJumpPower = math.floor(MIN_JUMP + percentage * (MAX_JUMP - MIN_JUMP))
+	updateJumpSliderVisuals()
+	
+	if jumpBoostEnabled then
+		updateJumpPower()
+	end
+end
+
+jumpSliderButton.MouseButton1Down:Connect(function()
+	isJumpDragging = true
+	updateJumpSliderFromPosition(sliderUserInputService:GetMouseLocation())
+end)
+
+sliderUserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		isJumpDragging = false
+	end
+end)
+
+sliderUserInputService.InputChanged:Connect(function(input)
+	if isJumpDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		updateJumpSliderFromPosition(sliderUserInputService:GetMouseLocation())
+	end
+end)
+
+-- Initialisatie Jump Power
+updateJumpToggleVisuals()
+updateJumpSliderVisuals()
+
+-- Initieel jump power toepassen als character bestaat
+if LocalPlayer.Character then
+	updateJumpPower()
+end
+
+-- Game Settings Frame (ScrollingFrame)
+local gameSettingsFrame = Instance.new("ScrollingFrame")
+gameSettingsFrame.Name = "GameSettingsFrame"
+gameSettingsFrame.Size = UDim2.new(1, 0, 1, 0)
+gameSettingsFrame.Position = UDim2.new(0, 0, 0, 0)
+gameSettingsFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+gameSettingsFrame.BorderSizePixel = 0
+gameSettingsFrame.Visible = true
+gameSettingsFrame.ScrollBarThickness = 8
+gameSettingsFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)
+gameSettingsFrame.ScrollBarImageTransparency = 0.5
+gameSettingsFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+gameSettingsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+gameSettingsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+gameSettingsFrame.Parent = contentFrame
+
+-- Game Settings Frame styling
+local gameFrameGradient = Instance.new("UIGradient")
+gameFrameGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 30, 60)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 40))
+})
+gameFrameGradient.Rotation = 45
+gameFrameGradient.Parent = gameSettingsFrame
+
+local gameFrameCorner = Instance.new("UICorner")
+gameFrameCorner.CornerRadius = UDim.new(0, 8)
+gameFrameCorner.Parent = gameSettingsFrame
+
+local gameFrameStroke = Instance.new("UIStroke")
+gameFrameStroke.Color = Color3.fromRGB(0, 255, 255)
+gameFrameStroke.Thickness = 1
+gameFrameStroke.Transparency = 0.5
+gameFrameStroke.Parent = gameSettingsFrame
+
+-- UIListLayout voor automatische layout
+local gameListLayout = Instance.new("UIListLayout")
+gameListLayout.Name = "GameListLayout"
+gameListLayout.Padding = UDim.new(0, 10)
+gameListLayout.Parent = gameSettingsFrame
+
+-- Padding frame voor bovenkant
+local gamePaddingFrame = Instance.new("Frame")
+gamePaddingFrame.Name = "PaddingFrame"
+gamePaddingFrame.Size = UDim2.new(1, 0, 0, 10)
+gamePaddingFrame.BackgroundTransparency = 1
+gamePaddingFrame.BorderSizePixel = 0
+gamePaddingFrame.Parent = gameSettingsFrame
+
+-- Teleport Section (Tp to finish)
+local tpSection = Instance.new("Frame")
+tpSection.Name = "TpSection"
+tpSection.Size = UDim2.new(1, -20, 0, 120)
+tpSection.Position = UDim2.new(0, 10, 0, 0)
+tpSection.BackgroundColor3 = Color3.fromRGB(25, 25, 50)
+tpSection.BackgroundTransparency = 0.3
+tpSection.BorderSizePixel = 0
+tpSection.Parent = gameSettingsFrame
+
+local tpSectionCorner = Instance.new("UICorner")
+tpSectionCorner.CornerRadius = UDim.new(0, 6)
+tpSectionCorner.Parent = tpSection
+
+local tpSectionStroke = Instance.new("UIStroke")
+tpSectionStroke.Color = Color3.fromRGB(0, 255, 255)
+tpSectionStroke.Thickness = 1
+tpSectionStroke.Transparency = 0.7
+tpSectionStroke.Parent = tpSection
+
+local tpTitle = Instance.new("TextLabel")
+tpTitle.Name = "TpTitle"
+tpTitle.Size = UDim2.new(1, 0, 0, 25)
+tpTitle.Position = UDim2.new(0, 0, 0, 5)
+tpTitle.BackgroundTransparency = 1
+tpTitle.Text = "🏁 TELEPORT 🏁"
+tpTitle.TextColor3 = Color3.fromRGB(0, 255, 255)
+tpTitle.TextSize = 14
+tpTitle.Font = Enum.Font.GothamBold
+tpTitle.Parent = tpSection
+
+local tpStatusLabel = Instance.new("TextLabel")
+tpStatusLabel.Name = "TpStatusLabel"
+tpStatusLabel.Size = UDim2.new(1, -30, 0, 20)
+tpStatusLabel.Position = UDim2.new(0, 15, 0, 35)
+tpStatusLabel.BackgroundTransparency = 1
+tpStatusLabel.Text = ""
+tpStatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+tpStatusLabel.TextSize = 12
+tpStatusLabel.Font = Enum.Font.Gotham
+tpStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+tpStatusLabel.Parent = tpSection
+
+local tpButton = Instance.new("TextButton")
+tpButton.Name = "TpToFinishBtn"
+tpButton.Size = UDim2.new(1, -30, 0, 40)
+tpButton.Position = UDim2.new(0, 15, 0, 60)
+tpButton.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+tpButton.BackgroundTransparency = 0.3
+tpButton.BorderSizePixel = 0
+tpButton.Text = "Tp to finish"
+tpButton.TextColor3 = Color3.fromRGB(0, 255, 255)
+tpButton.TextSize = 14
+tpButton.Font = Enum.Font.GothamBold
+tpButton.Parent = tpSection
+
+local tpButtonCorner = Instance.new("UICorner")
+tpButtonCorner.CornerRadius = UDim.new(0, 6)
+tpButtonCorner.Parent = tpButton
+
+local tpButtonStroke = Instance.new("UIStroke")
+tpButtonStroke.Color = Color3.fromRGB(0, 255, 255)
+tpButtonStroke.Thickness = 1
+tpButtonStroke.Transparency = 0.5
+tpButtonStroke.Parent = tpButton
+
+-- Tp to finish functionaliteit
+local function findHighestNumberModel()
+	local cartRide = workspace:FindFirstChild("CartRideWorkspace")
+	if not cartRide then return nil, nil end
+	local objects = cartRide:FindFirstChild("Objects")
+	if not objects then return nil, nil end
+
+	local bestModel = nil
+	local bestNumber = -1
+	for _, child in ipairs(objects:GetChildren()) do
+		local levelSpawn = child:FindFirstChild("LevelSpawn")
+		if levelSpawn then
+			local bbg = levelSpawn:FindFirstChild("BBG")
+			if bbg then
+				local textLabel = bbg:FindFirstChild("TextLabel")
+			-- Kijk alleen naar het getal in de tekst, de rest van de tekst kan willekeurig zijn
+			if textLabel and textLabel:IsA("TextLabel") then
+				local number = tonumber(string.match(textLabel.Text, "%d+"))
+				if number and number > bestNumber then
+					bestNumber = number
+					bestModel = child
+				end
+			end
+			end
+		end
+	end
+	return bestModel, bestNumber
+end
+
+tpButton.MouseButton1Click:Connect(function()
+	-- De CartRideWorkspace wordt mogelijk pas tijdens runtime aangemaakt, wacht er kort op
+	if not workspace:FindFirstChild("CartRideWorkspace") then
+		workspace:WaitForChild("CartRideWorkspace", 10)
+	end
+
+	local bestModel, bestNumber = findHighestNumberModel()
+	if not bestModel then
+		tpStatusLabel.Text = "No level found!"
+		tpStatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+		return
+	end
+
+	local character = player.Character
+	if not character or not character:FindFirstChild("HumanoidRootPart") then
+		tpStatusLabel.Text = "No character to teleport!"
+		tpStatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+		return
+	end
+
+	character:PivotTo(bestModel:GetPivot() + Vector3.new(0, 5, 0))
+	tpStatusLabel.Text = "Teleported to level " .. tostring(bestNumber) .. "!"
+	tpStatusLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+end)
+
+-- Tab switching functionaliteit met animatie
+local currentTab = "GameSettings"
+local isAnimating = false
+
+local function updateButtonStyles()
+	if currentTab == "PlayerSettings" then
+		-- Player Settings actief
+		playerSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)
+		playerSettingsBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
+		playerSettingsBtn.BackgroundTransparency = 0.2
+		playerBtnStroke.Thickness = 2
+		playerBtnStroke.Transparency = 0.3
+		
+		-- Game Settings inactief
+		gameSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+		gameSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+		gameSettingsBtn.BackgroundTransparency = 0.3
+		gameBtnStroke.Thickness = 1
+		gameBtnStroke.Transparency = 0.8
+	else
+		-- Game Settings actief
+		gameSettingsBtn.TextColor3 = Color3.fromRGB(0, 255, 255)
+		gameSettingsBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
+		gameSettingsBtn.BackgroundTransparency = 0.2
+		gameBtnStroke.Thickness = 2
+		gameBtnStroke.Transparency = 0.3
+		
+		-- Player Settings inactief
+		playerSettingsBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+		playerSettingsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+		playerSettingsBtn.BackgroundTransparency = 0.3
+		playerBtnStroke.Thickness = 1
+		playerBtnStroke.Transparency = 0.8
+	end
+end
+
+local function switchTab(tabName)
+	if isAnimating or currentTab == tabName then return end
+	isAnimating = true
+	
+	-- Fade out current frame
+	local currentFrame = currentTab == "PlayerSettings" and playerSettingsFrame or gameSettingsFrame
+	local newFrame = tabName == "PlayerSettings" and playerSettingsFrame or gameSettingsFrame
+	
+	-- Animate fade out (using ImageLabel overlay for smooth fade)
+	local fadeOverlay = Instance.new("Frame")
+	fadeOverlay.Name = "FadeOverlay"
+	fadeOverlay.Size = UDim2.new(1, 0, 1, 0)
+	fadeOverlay.Position = UDim2.new(0, 0, 0, 0)
+	fadeOverlay.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+	fadeOverlay.BackgroundTransparency = 0
+	fadeOverlay.BorderSizePixel = 0
+	fadeOverlay.ZIndex = 10
+	fadeOverlay.Parent = currentFrame
+	
+	for i = 1, 10 do
+		fadeOverlay.BackgroundTransparency = i / 10
+		task.wait(0.02)
+	end
+	
+	-- Switch frames
+	currentFrame.Visible = false
+	fadeOverlay:Destroy()
+	newFrame.Visible = true
+	
+	-- Animate fade in
+	local fadeInOverlay = Instance.new("Frame")
+	fadeInOverlay.Name = "FadeInOverlay"
+	fadeInOverlay.Size = UDim2.new(1, 0, 1, 0)
+	fadeInOverlay.Position = UDim2.new(0, 0, 0, 0)
+	fadeInOverlay.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+	fadeInOverlay.BackgroundTransparency = 1
+	fadeInOverlay.BorderSizePixel = 0
+	fadeInOverlay.ZIndex = 10
+	fadeInOverlay.Parent = newFrame
+	
+	for i = 1, 10 do
+		fadeInOverlay.BackgroundTransparency = 1 - (i / 10)
+		task.wait(0.02)
+	end
+	
+	fadeInOverlay:Destroy()
+	currentTab = tabName
+	updateButtonStyles()
+	isAnimating = false
+end
+
+-- Button click events
+playerSettingsBtn.MouseButton1Click:Connect(function()
+	switchTab("PlayerSettings")
+end)
+
+gameSettingsBtn.MouseButton1Click:Connect(function()
+	switchTab("GameSettings")
+end)
+
+-- Initialize button styles
+updateButtonStyles()
+
+-- Dragging functionaliteit
+local dragging = false
+local dragStart = nil
+local startPos = nil
+local UserInputService = game:GetService("UserInputService")
+
+titleBar.MouseButton1Down:Connect(function()
+	dragging = true
+	dragStart = UserInputService:GetMouseLocation()
+	startPos = mainFrame.Position
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local mousePos = UserInputService:GetMouseLocation()
+		local delta = mousePos - dragStart
+		mainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- Resize functionaliteit
+local resizing = false
+local resizeStart = nil
+local startSize = nil
+
+resizeButton.MouseButton1Down:Connect(function()
+	resizing = true
+	resizeStart = UserInputService:GetMouseLocation()
+	startSize = mainFrame.Size
+end)
+
+-- Resize tracking - werkt zolang muisknop is ingedrukt
+UserInputService.InputChanged:Connect(function(input)
+	if resizing and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local mousePos = UserInputService:GetMouseLocation()
+		local delta = mousePos - resizeStart
+		local newSize = UDim2.new(
+			startSize.X.Scale,
+			math.max(200, startSize.X.Offset + delta.X),
+			startSize.Y.Scale,
+			math.max(150, startSize.Y.Offset + delta.Y)
+		)
+		mainFrame.Size = newSize
+	end
+end)
+
+-- Reset resizing alleen als we aan het resizen waren
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if resizing then
+			resizing = false
+		end
+		if dragging then
+			dragging = false
+		end
+	end
+end)
+
+-- Zorg dat de GUI interactief is
+screenGui.IgnoreGuiInset = false
